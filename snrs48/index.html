@@ -24,7 +24,7 @@ body{margin:0;background:var(--coal);color:var(--ash);font:300 17px/1.6 Rubik,sy
 ::selection{background:var(--sun);color:var(--night)}
 h1,h2{font:400 25px/1.22 Michroma,sans-serif;text-transform:uppercase;margin:0;text-wrap:balance}
 :is(h1,h2):focus{outline:none}
-button,input,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--navy);outline-offset:3px}
 header :focus-visible,footer :focus-visible{outline-color:var(--sun)}
 a{color:inherit}
@@ -69,8 +69,9 @@ main{max-width:1240px;margin:auto;padding:0 10px 36px}
 .sit.b{width:96px;left:50%;margin-left:-48px;bottom:-84px}
 section{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 label,.lb{display:block;font-weight:500;font-size:15px;line-height:1.3;margin-bottom:7px}
-input:not([type=checkbox]){width:100%;height:52px;border:1.5px solid var(--navy);border-radius:3px;background:#fff;padding:0 14px;font-size:17px;font-weight:400;-webkit-appearance:none;appearance:none}
-input:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:0}
+input:not([type=checkbox]),select{width:100%;height:52px;border:1.5px solid var(--navy);border-radius:3px;background:#fff;padding:0 14px;font-size:17px;font-weight:400;-webkit-appearance:none;appearance:none}
+select{padding-right:44px;text-overflow:ellipsis;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23100a36' stroke-width='2'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:0}
 .hint{font-size:14px;line-height:1.4;font-weight:400;margin-top:6px!important;color:#4b4768}
 .er{font-size:15px;line-height:1.4;font-weight:500;margin-top:7px!important;padding-left:13px;border-left:4px solid #FF7400}
 .go{justify-self:stretch;min-height:56px;border:0;border-radius:3px;background:linear-gradient(90deg,#1B1B1B 50%,var(--sun) 50%) 100% 0/202% 100%;color:var(--night);font:400 15px/1.2 Michroma,sans-serif;text-transform:uppercase;cursor:pointer;padding:10px 18px;transition:background-position .5s ease-out,color .3s ease-out}
@@ -90,11 +91,6 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline
 
 <style>
 #land form{display:grid;gap:18px}
-.cb{position:relative}
-#opts{margin:6px 0 0;padding:0;list-style:none;background:#fff;border:1.5px solid var(--navy);border-radius:3px}
-#opts li{padding:12px 14px;font-weight:400;font-size:17px;line-height:1.3;cursor:pointer}
-#opts li+li{border-top:1px solid #100a3622}
-#opts li[aria-selected=true]{background:var(--cyan)}
 </style>
 <section id="land" data-step>
   <h1 tabindex="-1" data-only="2">Love letters from the dancefloor</h1>
@@ -105,7 +101,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline
   <form id="f1" novalidate>
     <div><label for="nm">First name</label><input id="nm" name="given-name" autocomplete="given-name" autocapitalize="words" maxlength="60" enterkeyhint="next" aria-describedby="nm-e"><p class="er" id="nm-e" role="alert" hidden></p></div>
     <div><label for="em">Email</label><input id="em" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="next" aria-describedby="em-h em-e"><p class="er" id="em-e" role="alert" hidden></p><p class="hint" id="em-h">The ticket link goes here. One pass per email.</p></div>
-    <div class="cb"><label for="co">Where are you from?</label><input id="co" name="country-search" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" enterkeyhint="done" aria-describedby="co-h co-e"><ul id="opts" role="listbox" aria-label="Countries" hidden></ul><p class="er" id="co-e" role="alert" hidden></p><p class="hint" id="co-h" data-only="2">It signs your letter. Your name does not.</p></div>
+    <div><label for="co">Where are you from?</label><select id="co" name="country" autocomplete="off" aria-describedby="co-h co-e"><option value="">Pick a country</option></select><p class="er" id="co-e" role="alert" hidden></p><p class="hint" id="co-h" data-only="2">It signs your letter. Your name does not.</p></div>
     <button class="go" data-only="2">To the paper</button>
     <button class="go" data-only="1" hidden>Next</button>
     <p class="hint">This link is yours and it works once.</p>
@@ -274,7 +270,6 @@ let v='2',step='land',from=null,stamp=null,closed=false,busy=false;
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const i in a)i==='cls'?e.className=a[i]:e.setAttribute(i,a[i]);e.append(...k);return e};
 const err=(id,t,f)=>{const e=$(id);e.hidden=!t;e.textContent=t||'';if(f)t?f.setAttribute('aria-invalid','true'):f.removeAttribute('aria-invalid');return!!t};
 const buzz=t=>{try{navigator.vibrate&&navigator.vibrate(t)}catch(e){}};
-const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the /,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
 function only(){$$('[data-only]').forEach(e=>e.hidden=e.dataset.only!==v);$$('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 function show(s,quiet){step=s;$$('[data-step]').forEach(e=>e.hidden=e.id!==s);only();
@@ -287,30 +282,23 @@ const words=s=>{let n=0;for(const w of s.trim().split(/\s+/)){if(!/[\p{L}\p{N}]/
 const grow=t=>{const y=scrollY;t.style.height='auto';t.style.height=Math.max(t.scrollHeight,31*(t===$('lt')?7:5))+'px';if(scrollY!==y)scrollTo(0,y)};
 
 /* country */
-const loc=(()=>{const m={};try{const L=[...new Set([...(navigator.languages||[]),'ro','de','fr','es','it','pt','nl','pl','tr','uk','el','hu','bg','sr'])];
-  for(const l of L){const d=new Intl.DisplayNames(l,{type:'region'});for(const x of C)if(x.c)(m[x.c]=m[x.c]||new Set).add(flat(d.of(x.c)||''))}}catch(e){}return m})();
-const alias={GB:['uk','great britain','britain'],US:['usa','us','america'],NL:['holland'],CZ:['czech republic'],TR:['turkiye'],AE:['uae','emirates'],MK:['macedonia'],CI:["cote d ivoire"],CV:['cabo verde'],CD:['congo kinshasa','drc'],KR:['korea']};
-const names=x=>[flat(x.n),...(alias[x.c]||[]),...(loc[x.c]||[])];
-const find=q=>{q=flat(q);if(!q)return[];const r=[];for(const x of C){const a=names(x);let k=9;for(const n of a){if(n===q)k=Math.min(k,0);else if(n.startsWith(q))k=Math.min(k,n===a[0]?1:2);else if(n===a[0]&&n.includes(' '+q))k=Math.min(k,3)}if(k<9)r.push([k,x])}
-  return r.sort((a,b)=>a[0]-b[0]).map(a=>a[1])};
-const co=$('co'),ul=$('opts');let hits=[],at=-1;
-function list(){hits=from&&from.n===co.value?[]:find(co.value).slice(0,5);at=hits.length?0:-1;ul.replaceChildren(...hits.map((x,i)=>{const l=el('li',{role:'option',id:'o'+i,'aria-selected':i===at},x.n);l.onpointerdown=e=>e.preventDefault();l.onclick=()=>pick(x);return l}));
-  ul.hidden=!hits.length;co.setAttribute('aria-expanded',!ul.hidden);hits.length?co.setAttribute('aria-activedescendant','o'+at):co.removeAttribute('aria-activedescendant')}
-function pick(x){from=x;co.value=x.n;ul.hidden=true;co.setAttribute('aria-expanded','false');co.removeAttribute('aria-activedescendant');err('co-e','',co);sign()}
-function settle(){if(from&&from.n===co.value)return;from=null;const f=find(co.value),q=flat(co.value);const x=f.find(x=>names(x).includes(q));if(x)pick(x)}
-co.oninput=()=>{from=null;err('co-e','',co);const h=find(co.value);if(h.length===1&&names(h[0]).includes(flat(co.value)))pick(h[0]);else list()};
-co.onkeydown=e=>{if(ul.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;$$('li',ul).forEach((l,i)=>l.setAttribute('aria-selected',i===at));co.setAttribute('aria-activedescendant','o'+at)}
-  else if(e.key==='Enter'){e.preventDefault();pick(hits[at])}else if(e.key==='Escape')ul.hidden=true};
-const up=(t,e)=>setTimeout(()=>{if(innerWidth<760)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)},t);
-co.onfocus=()=>up(320,co.parentNode);
-co.onblur=()=>{settle();ul.hidden=true;co.setAttribute('aria-expanded','false')};
+/* the phone's time zone gives a first guess; it never leaves the page */
+const TZ={Bucharest:'RO',London:'GB',Dublin:'IE',Lisbon:'PT',Madeira:'PT',Azores:'PT',Madrid:'ES',Canary:'ES',Paris:'FR',Brussels:'BE',Amsterdam:'NL',Luxembourg:'LU',Berlin:'DE',Zurich:'CH',Vienna:'AT',Rome:'IT',Malta:'MT',Copenhagen:'DK',Oslo:'NO',Stockholm:'SE',Helsinki:'FI',Tallinn:'EE',Riga:'LV',Vilnius:'LT',Warsaw:'PL',Prague:'CZ',Bratislava:'SK',Budapest:'HU',Ljubljana:'SI',Zagreb:'HR',Sarajevo:'BA',Belgrade:'RS',Podgorica:'ME',Skopje:'MK',Tirane:'AL',Athens:'GR',Sofia:'BG',Chisinau:'MD',Kiev:'UA',Kyiv:'UA',Istanbul:'TR',Nicosia:'CY',Tbilisi:'GE',Yerevan:'AM',Baku:'AZ',Beirut:'LB',Jerusalem:'IL',Dubai:'AE',Reykjavik:'IS',Tokyo:'JP',Seoul:'KR',Sao_Paulo:'BR',Buenos_Aires:'AR',Santiago:'CL',Bogota:'CO',Lima:'PE',Mexico_City:'MX',New_York:'US',Chicago:'US',Denver:'US',Los_Angeles:'US',Toronto:'CA',Vancouver:'CA',Sydney:'AU',Melbourne:'AU',Brisbane:'AU',Perth:'AU',Auckland:'NZ',Johannesburg:'ZA',Cairo:'EG',Casablanca:'MA',Tunis:'TN'};
+const co=$('co'),by=c=>C.find(x=>x.c===c);
+const guess=(()=>{try{return by(TZ[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()])}catch(e){}})();
+{const o=x=>el('option',{value:x.n},x.n),g=(l,a)=>{const e=el('optgroup',{label:l});e.append(...a.map(o));return e};
+co.append(g('Quick picks',[...new Set([guess,...['RO','BG','FR','DE','IT','NL','PT','ES','GB'].map(by)])].filter(Boolean)),g('A to Z',C))}
 const sign=()=>$$('[data-from]').forEach(e=>e.textContent=from?from.f:'');
+function home(x){from=x||null;co.value=from?from.n:'';sign()}
+co.onchange=()=>{from=C.find(x=>x.n===co.value)||null;err('co-e','',co);sign()};
+home(guess);
+const up=(t,e)=>setTimeout(()=>{if(innerWidth<760)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)},t);
 
 /* details */
 const nm=$('nm'),em=$('em');
 const vName=()=>err('nm-e',/\p{L}/u.test(nm.value)?'':'We need something to call you.',nm);
 const vMail=()=>{const s=em.value.trim();return err('em-e',!s?'Without an email there is no ticket link.':/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(s)&&!/\.\.|\.@|,/.test(s)?'':'This email looks unfinished.',em)};
-const vCo=()=>{settle();return err('co-e',from?'':co.value.trim()?'Pick one from the list.':'Pick a country. Any of them is fine.',co)};
+const vCo=()=>err('co-e',from?'':'Pick a country. Any of them is fine.',co);
 nm.oninput=()=>err('nm-e','',nm);em.oninput=()=>err('em-e','',em);em.onblur=()=>em.value.trim()&&vMail();
 $('f1').onsubmit=e=>{e.preventDefault();const b=[[vName(),nm],[vMail(),em],[vCo(),co]].find(x=>x[0]);if(b){b[1].focus();return}
   document.activeElement.blur();sign();show(v==='1'?'words':'write');v==='1'?(grow(wt),count()):(grow(lt),room())};
@@ -349,7 +337,7 @@ lt.onfocus=()=>{if(!lt.value)up(320,$('write').querySelector('.bar'))};
 lt.oninput=()=>{grow(lt);room();err('l-e','',lt)};
 $('ok').onchange=()=>err('ok-e','',$('ok'));
 $('f3').onsubmit=e=>{e.preventDefault();const t=tidy(lt.value),k=room();
-  const m=!t?'The paper is still empty. The owl has questions.':leak(t)?'No numbers, links or accounts. They will find you, or they will not…':k<0?`That is ${-k} ${k===-1?'line':'lines'} too long for the paper. What can you live without?`:words(t)<10?'A little more. Someone is going to keep this…':'';
+  const m=!t?'The paper is still empty. The owl has questions.':leak(t)?'No numbers, links or accounts. They will find you, or they will not…':k<0?`That is ${-k} ${k===-1?'line':'lines'} too long for the paper. What can you live without?`:'';
   if(err('l-e',m,lt)){lt.focus();return}
   if(err('ok-e',$('ok').checked?'':"We can't print it without your yes.",$('ok'))){$('ok').focus();return}
   document.activeElement.blur();lay();show('fold')};
@@ -402,7 +390,7 @@ let leave=0;
 function go(){if(step!=='in')return;$('in-s').textContent='LiveTickets opens in Romanian. The English switch is at the very bottom.';if(self===top)location.assign($('tix').href);else $('tix').click()}
 $('tix').addEventListener('click',()=>clearTimeout(leave));
 $('more').onclick=()=>{clearTimeout(leave);show('done')};
-function reset(){clearTimeout(leave);[nm,em,co,wt,lt].forEach(e=>e.value='');$('ok').checked=false;from=null;stamp=null;q=-1;$('o-q').textContent='Nothing to say yet?';$('o-s').textContent='Ask the owl';$$('.er').forEach(e=>e.hidden=true);$$('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));count();if(location.hash==='#used')history.replaceState(null,'',' ');show('land')}
+function reset(){clearTimeout(leave);[nm,em,wt,lt].forEach(e=>e.value='');$('ok').checked=false;home(guess);stamp=null;q=-1;$('o-q').textContent='Nothing to say yet?';$('o-s').textContent='Ask the owl';$$('.er').forEach(e=>e.hidden=true);$$('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));count();if(location.hash==='#used')history.replaceState(null,'',' ');show('land')}
 $('again').onclick=$('again2').onclick=reset;
 $$('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.back));
 $$('#sw button').forEach(b=>b.onclick=()=>{if(b.dataset.v===v)return;clearTimeout(leave);v=b.dataset.v;if(step==='land'||step==='gone')show('land',true);else if(from){show(v==='1'?'words':'write');v==='1'?(grow(wt),count()):(grow(lt),room())}});
